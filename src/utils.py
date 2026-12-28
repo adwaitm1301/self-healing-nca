@@ -47,6 +47,22 @@ def make_seed(size=TARGET_SIZE + 2 * TARGET_PADDING, batch=1, channels=CHANNELS)
     return x
 
 
+def grid_coords(size):
+    """x and y of every cell, from -1 to 1. y points down."""
+    line = torch.linspace(-1.0, 1.0, size)
+    y, x = torch.meshgrid(line, line, indexing="ij")
+    return x, y
+
+
+def circle_masks(n, size):
+    """n random discs (True inside), sized and placed as in the original code."""
+    x, y = grid_coords(size)
+    cx = torch.rand(n, 1, 1) - 0.5  # centre in [-0.5, 0.5]
+    cy = torch.rand(n, 1, 1) - 0.5
+    r = torch.rand(n, 1, 1) * 0.3 + 0.1  # radius in [0.1, 0.4]
+    return (x - cx) ** 2 + (y - cy) ** 2 < r**2
+
+
 def to_rgb(x):
     """Premultiplied RGBA (..., C, H, W) to an RGB image on a white background."""
     rgb, alpha = x[..., :3, :, :], x[..., 3:4, :, :].clamp(0, 1)

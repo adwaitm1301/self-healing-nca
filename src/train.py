@@ -8,7 +8,9 @@ also has to keep a grown pattern stable, not only build it.
 
 Run from the repository root:  python -m src.train --out results/growth
 Running the same command again resumes from the last checkpoint.
-No damage is applied here.
+
+With --damage-n 3, holes are cut in some grids during training so the rule
+also has to repair them (the article's "regenerating" experiment).
 """
 import argparse
 import csv
@@ -24,7 +26,7 @@ import matplotlib.pyplot as plt
 import torch
 
 from src.model import CAModel
-from src.utils import make_seed, make_target, to_rgb
+from src.utils import circle_masks, make_seed, make_target, to_rgb
 
 EVAL_STEPS = (64, 96, 200, 500)  # grow from the seed for this many steps
 
@@ -57,6 +59,10 @@ def train_step(model, optimizer, pool, seed, target, args, device):
         order = loss_per_sample(x, target).argsort(descending=True)
     index, x = index[order.cpu()], x[order]
     x[:1] = seed
+    # Cut a random hole in the best grids (they sit at the end after sorting).
+    if args.damage_n:
+        holes = circle_masks(args.damage_n, x.shape[-1]).to(device)
+        x[-args.damage_n:] *= ~holes[:, None]
 
     for _ in range(int(torch.randint(args.min_rollout, args.max_rollout, ()))):
         x = model(x)
@@ -135,6 +141,7 @@ def parse_args(argv=None):
     p.add_argument("--steps", type=int, default=8000, help="total training steps")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--pool-size", type=int, default=1024)
+    p.add_argument("--damage-n", type=int, default=0, help="grids per batch that get a hole")
     p.add_argument("--min-rollout", type=int, default=64)
     p.add_argument("--max-rollout", type=int, default=96, help="exclusive")
     p.add_argument("--lr", type=float, default=2e-3)

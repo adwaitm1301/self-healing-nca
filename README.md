@@ -52,7 +52,7 @@ Choose a T4 GPU, then run all cells. Or run it directly:
 python -m src.train --out results/growth
 ```
 
-Each step takes 8 grids from a pool of 1024, restarts the worst one from the seed, runs 64 to 95 updates, and compares the result with the target. The settings follow the authors' [notebook](https://github.com/google-research/self-organising-systems/blob/master/notebooks/growing_ca.ipynb). Damage is not applied yet.
+Each step takes 8 grids from a pool of 1024, restarts the worst one from the seed, runs 64 to 95 updates, and compares the result with the target. With `--damage-n 3` it also cuts a random circular hole in the three best grids of each batch. The settings follow the authors' [notebook](https://github.com/google-research/self-organising-systems/blob/master/notebooks/growing_ca.ipynb).
 
 ## Planned layout
 
