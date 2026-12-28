@@ -1,6 +1,17 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** The repository is set up. No model has been written or trained yet, so there are no results.
+**Status: in progress.** The model (`src/model.py`, 8,336 trainable parameters) and the target image are written and pass CPU checks. It has not been trained yet, so there are no results.
+
+![Target image: a flower drawn in code](results/target.png)
+
+The target the model will learn to grow (drawn by `src/utils.py`, not a model output).
+
+Check it yourself:
+
+```
+pip install -r requirements.txt
+python -m src.model
+```
 
 ## Goal
 
@@ -19,6 +30,7 @@ Reproduce the core result of *Growing Neural Cellular Automata* (Mordvintsev et 
 ## Limitations
 
 - Nothing has been trained or measured yet.
+- The target is a simple flower drawn in code, not one of the emoji used in the article, so results are not directly comparable with the article's.
 - This is a reproduction of published work, not a new method.
 
 ## References
