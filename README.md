@@ -1,6 +1,16 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** Growth from a single seed is trained and measured. Regrowth after damage is trained and measured: it works for some kinds of damage and only partly for others. A comparison of training with and without damage is below. There is no browser demo yet.
+**Status: in progress.** Growth from a single seed is trained and measured. Regrowth after damage is trained and measured: it works for some kinds of damage and only partly for others. A comparison of training with and without damage is below. A click-to-erase browser demo is included.
+
+## Try the demo
+
+Download or clone this repository and open `demo/index.html` in a web browser. No install or server is needed. Or serve the folder and visit <http://localhost:8000>:
+
+```
+python -m http.server --directory demo
+```
+
+Click or drag on the flower to erase cells, use the buttons to cut away a half, and switch between the models trained with and without damage. The page runs the update rule in plain JavaScript ([`nca.js`](demo/nca.js)) with the trained weights, rebuilt by `python -m src.export_demo`. What you see in it is one random run, not a measurement.
 
 ## Goal
 
@@ -121,7 +131,7 @@ python -m src.train --out results/growth
 
 Each step takes 8 grids from a pool of 1024, restarts the worst one from the seed, runs 64 to 95 updates, and compares the result with the target. With `--damage-n 3` it also cuts a random circular hole in the three best grids of each batch. The settings follow the authors' [notebook](https://github.com/google-research/self-organising-systems/blob/master/notebooks/growing_ca.ipynb).
 
-## Planned layout
+## Layout
 
 | Path | Contents |
 |---|---|
@@ -129,7 +139,8 @@ Each step takes 8 grids from a pool of 1024, restarts the worst one from the see
 | `notebooks/train_colab.ipynb` | training on a free Colab GPU |
 | `results/` | plots, GIFs, results table |
 | `demo/` | browser demo |
-| `docs/defense_sheet.md` | questions and answers about the design |
+
+Still to come: `docs/defense_sheet.md`, questions and answers about the design.
 
 ## Limitations
 

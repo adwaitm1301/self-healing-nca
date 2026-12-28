@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-healing flower</title>
+<style>
+  body { margin: 0; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; background: #f4f2ee; color: #222; }
+  main { max-width: 576px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  p { margin: 0 0 12px; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; background: #fff; border: 1px solid #ccc;
+           border-radius: 8px; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  button, select { font: inherit; padding: 6px 12px; }
+  .note { margin-top: 12px; font-size: 0.875rem; color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Self-healing flower</h1>
+  <p>Every cell runs the same small neural network. Click or drag on the flower to erase it, then watch.</p>
+  <canvas id="grid" width="72" height="72" aria-label="Cell grid. Click or drag to erase cells."></canvas>
+  <div class="row">
+    <label>Model
+      <select id="model">
+        <option value="damage">trained with damage</option>
+        <option value="growth">trained without damage</option>
+      </select>
+    </label>
+    <label>Brush <input id="brush" type="range" min="2" max="14" value="6"></label>
+  </div>
+  <div class="row">
+    <button id="left">Erase left half</button>
+    <button id="bottom">Erase bottom half</button>
+    <button id="pause">Pause</button>
+    <button id="reset">Restart from seed</button>
+    <span id="count" aria-live="off"></span>
+  </div>
+  <p class="note">Healing is not guaranteed. In the measured tests the model trained with damage did not fully
+    recover from losing its left half, and the model trained without damage sometimes lost the flower completely.</p>
+</main>
+<script src="weights.js"></script>
+<script src="nca.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const context = $("grid").getContext("2d");
+  const picture = context.createImageData(SIZE, SIZE);
+  let weights, state, steps, paused = false;
+
+  function restart() {
+    weights = decodeWeights(NCA_WEIGHTS[$("model").value]);
+    state = makeSeed();
+    steps = 0;
+  }
+
+  // RGB is premultiplied by alpha; show it on white, as src/utils.py does.
+  function draw() {
+    for (let cell = 0; cell < SIZE * SIZE; cell++) {
+      const alpha = Math.min(Math.max(state[cell * CH + 3], 0), 1);
+      for (let k = 0; k < 3; k++) picture.data[cell * 4 + k] = 255 * (1 - alpha + state[cell * CH + k]);
+      picture.data[cell * 4 + 3] = 255;
+    }
+    context.putImageData(picture, 0, 0);
+    $("count").textContent = `step ${steps}`;
+  }
+
+  function eraseAt(event) {
+    const box = $("grid").getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * SIZE;
+    const y = ((event.clientY - box.top) / box.height) * SIZE;
+    const radius = Number($("brush").value);
+    erase(state, (c, r) => (c + 0.5 - x) ** 2 + (r + 0.5 - y) ** 2 < radius ** 2);
+    draw();
+  }
+
+  $("grid").addEventListener("pointerdown", (event) => {
+    $("grid").setPointerCapture(event.pointerId);
+    eraseAt(event);
+  });
+  $("grid").addEventListener("pointermove", (event) => { if (event.buttons & 1) eraseAt(event); });
+  $("left").onclick = () => { erase(state, (c) => c < SIZE / 2); draw(); };
+  $("bottom").onclick = () => { erase(state, (c, r) => r >= SIZE / 2); draw(); };
+  $("reset").onclick = () => { restart(); draw(); };
+  $("model").onchange = () => { restart(); draw(); };
+  $("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Play" : "Pause"; };
+
+  function frame() {
+    if (!paused) {
+      state = step(state, weights);
+      steps++;
+      draw();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  restart();
+  draw();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
