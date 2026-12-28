@@ -1,6 +1,16 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** Growth from a single seed is trained and measured. Regrowth after damage is trained and measured: it works for some kinds of damage and only partly for others. A comparison of training with and without damage is below. A click-to-erase browser demo is included.
+A tiny neural rule, shared by every cell, grows a flower from one seed cell and repairs some kinds of damage, but not all of them.
+
+![The damage-trained model regrowing after two kinds of cut](results/regrowth.gif)
+
+One run of the damage-trained model on two of the test cases, made by `python -m src.make_gif`. After the left half is erased the flower looks close to the original, but the measured error stays well above the level before damage.
+
+- [Try the demo](#try-the-demo)
+- [Regrowth results](#results-regrowth-damage-in-training)
+- [My experiment: with vs without damage](#my-experiment-training-with-vs-without-damage)
+- [Limitations](#limitations)
+- [Questions and answers about the design](docs/defense_sheet.md)
 
 ## Try the demo
 
@@ -135,12 +145,11 @@ Each step takes 8 grids from a pool of 1024, restarts the worst one from the see
 
 | Path | Contents |
 |---|---|
-| `src/` | model, training loop, helpers |
+| `src/` | model, training, evaluation, GIF and demo export |
 | `notebooks/train_colab.ipynb` | training on a free Colab GPU |
 | `results/` | plots, GIFs, results table |
 | `demo/` | browser demo |
-
-Still to come: `docs/defense_sheet.md`, questions and answers about the design.
+| `docs/defense_sheet.md` | questions and answers about the design |
 
 ## Limitations
 
