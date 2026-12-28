@@ -1,0 +1,27 @@
+{
+  "steps": 8000,
+  "mean_loss_last_100_steps": 0.00013882377115805866,
+  "mse_growing_from_seed": {
+    "64": 0.00022314985108096153,
+    "96": 5.267997403279878e-05,
+    "200": 1.883456570794806e-05,
+    "500": 1.7830332581070252e-05
+  },
+  "train_seconds": 1718,
+  "device": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "settings": {
+    "out": "/content/drive/MyDrive/self-healing-nca/damage",
+    "steps": 8000,
+    "batch": 8,
+    "pool_size": 1024,
+    "damage_n": 3,
+    "min_rollout": 64,
+    "max_rollout": 96,
+    "lr": 0.002,
+    "lr_drop_step": 2000,
+    "seed": 0,
+    "save_every": 200,
+    "log_every": 50
+  }
+}

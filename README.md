@@ -1,6 +1,6 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** Growth from a single seed is trained and measured. Damage and regrowth are not trained or tested yet, and there is no browser demo yet.
+**Status: in progress.** Growth from a single seed is trained and measured. Regrowth after damage is trained and measured: it works for some kinds of damage and only partly for others. There is no browser demo yet.
 
 ## Goal
 
@@ -36,6 +36,37 @@ pip install -r requirements.txt
 python -m src.evaluate results/growth
 ```
 
+## Results: regrowth (damage in training)
+
+This model was trained like the one above, but each batch also had a random circular hole cut into its three best grids.
+
+![Damage and regrowth, first trial of each case](results/damage/regrowth.png)
+
+Each row shows the first of 20 trials: grown for 200 steps, damaged, then left to run. The first random circle happens to miss the flower, so the last row shows no visible damage.
+
+Mean squared error against the target over 20 trials per case (before damage, the median was 1.88e-5):
+
+| Damage | Flower pixels erased | median, just after | median, +400 steps | mean, +400 steps | worst, +400 steps |
+|---|---|---|---|---|---|
+| Hole in the flower head | 19% | 1.04e-2 | 1.78e-5 | 1.78e-5 | 1.79e-5 |
+| Left half erased | 44% | 1.81e-2 | 1.30e-3 | 1.45e-3 | 3.47e-3 |
+| Bottom half erased | 40% | 1.25e-2 | 4.63e-5 | 5.46e-4 | 4.76e-3 |
+| Random circle | 0 to 78% | 9.44e-3 | 1.78e-5 | 2.41e-4 | 4.13e-3 |
+
+- **Hole in the head:** all 20 trials returned to about the error before damage.
+- **Bottom half and random circle:** the typical (median) trial recovered well, but the mean and worst values show that some trials did not. Some random circles miss the flower, which makes that row look better.
+- **Left half:** regrowth is incomplete. The median error stays far above the level before damage.
+
+The damage cases were fixed in [`evaluate_damage.py`](src/evaluate_damage.py) before this model was trained. Exact values are in [`damage_eval.json`](results/damage/damage_eval.json).
+
+![Training loss with damage](results/damage/loss.png)
+
+The run (code at commit `906214f`): 8000 training steps in 1718 seconds on a Tesla T4, seed 0. Mean training loss over the last 100 steps: 1.38e-4. Settings and raw data: [`run.json`](results/damage/run.json), [`loss.csv`](results/damage/loss.csv).
+
+```
+python -m src.evaluate_damage results/damage
+```
+
 ## Target
 
 ![Target image: a flower drawn in code](results/target.png)
@@ -66,10 +97,11 @@ Each step takes 8 grids from a pool of 1024, restarts the worst one from the see
 
 ## Limitations
 
-- One training run, with one random seed and one target. Another run may behave differently.
+- One training run per setting, with one random seed and one target. Another run may behave differently.
 - The target is a simple flower drawn in code, not one of the article's emoji, so the numbers are not comparable with the article.
-- Damage was not used in training and regrowth has not been tested. "Self-healing" is the goal, not yet a result.
-- Stability was checked up to 2000 steps only.
+- Self-healing is partial: the left-half cut does not fully recover, and some trials of other cases fail. Damage was tested up to 400 steps after the cut only.
+- Training used circular holes only.
+- Stability without damage was checked up to 2000 steps only.
 - The random update orders differ only in which cells fire; the start is always the same single seed.
 - This is a reproduction of published work, not a new method.
 
