@@ -1,21 +1,46 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** The model (`src/model.py`, 8,336 trainable parameters), the target image and the training loop (`src/train.py`) are written. The full training run has not been done yet, so there are no results.
-
-![Target image: a flower drawn in code](results/target.png)
-
-The target the model will learn to grow (drawn by `src/utils.py`, not a model output).
-
-Check it yourself:
-
-```
-pip install -r requirements.txt
-python -m src.model
-```
+**Status: in progress.** Growth from a single seed is trained and measured. Damage and regrowth are not trained or tested yet, and there is no browser demo yet.
 
 ## Goal
 
 Reproduce the core result of *Growing Neural Cellular Automata* (Mordvintsev et al., 2020): one small neural rule, shared by every cell, that grows a target image from a single seed cell and regrows it after damage. After that, run one small experiment of my own and build a click-to-erase browser demo.
+
+## Results: growth (no damage in training)
+
+![The trained rule growing the flower from one seed](results/growth/growth.png)
+
+Grown from one seed cell by the trained model.
+
+Mean squared error against the target (RGBA, lower is better), for one trained model and 5 random update orders:
+
+| CA steps | mean | min | max |
+|---|---|---|---|
+| 64 | 1.72e-4 | 9.67e-5 | 2.48e-4 |
+| 96 | 2.00e-5 | 9.29e-6 | 2.73e-5 |
+| 200 | 2.54e-6 | 2.43e-6 | 2.79e-6 |
+| 500 | 2.25e-6 | 2.24e-6 | 2.26e-6 |
+| 1000 | 2.24e-6 | 2.24e-6 | 2.24e-6 |
+| 2000 | 2.24e-6 | 2.24e-6 | 2.24e-6 |
+
+Numbers are cut to 3 significant digits; exact values are in [`eval.json`](results/growth/eval.json). The pattern was still on target at 2000 steps, although training rollouts were only 64 to 95 steps long (the sample pool lets training states run longer than one rollout).
+
+![Training loss](results/growth/loss.png)
+
+The run (code at commit `557c0e8`): 8000 training steps in 1876 seconds on a Tesla T4, seed 0. Mean training loss over the last 100 steps: 8.79e-6. Settings and raw data: [`run.json`](results/growth/run.json), [`loss.csv`](results/growth/loss.csv).
+
+Check the trained model yourself (CPU is enough):
+
+```
+pip install -r requirements.txt
+python -m src.evaluate results/growth
+```
+
+## Target
+
+![Target image: a flower drawn in code](results/target.png)
+
+Drawn by `src/utils.py`; this is not a model output.
 
 ## Training
 
@@ -41,8 +66,11 @@ Each step takes 8 grids from a pool of 1024, restarts the worst one from the see
 
 ## Limitations
 
-- Nothing has been trained or measured yet.
-- The target is a simple flower drawn in code, not one of the emoji used in the article, so results are not directly comparable with the article's.
+- One training run, with one random seed and one target. Another run may behave differently.
+- The target is a simple flower drawn in code, not one of the article's emoji, so the numbers are not comparable with the article.
+- Damage was not used in training and regrowth has not been tested. "Self-healing" is the goal, not yet a result.
+- Stability was checked up to 2000 steps only.
+- The random update orders differ only in which cells fire; the start is always the same single seed.
 - This is a reproduction of published work, not a new method.
 
 ## References
