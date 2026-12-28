@@ -1,6 +1,6 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** Growth from a single seed is trained and measured. Regrowth after damage is trained and measured: it works for some kinds of damage and only partly for others. There is no browser demo yet.
+**Status: in progress.** Growth from a single seed is trained and measured. Regrowth after damage is trained and measured: it works for some kinds of damage and only partly for others. A comparison of training with and without damage is below. There is no browser demo yet.
 
 ## Goal
 
@@ -64,6 +64,42 @@ The damage cases were fixed in [`evaluate_damage.py`](src/evaluate_damage.py) be
 The run (code at commit `906214f`): 8000 training steps in 1718 seconds on a Tesla T4, seed 0. Mean training loss over the last 100 steps: 1.38e-4. Settings and raw data: [`run.json`](results/damage/run.json), [`loss.csv`](results/damage/loss.csv).
 
 ```
+python -m src.evaluate_damage results/damage
+```
+
+## My experiment: training with vs without damage
+
+**Question:** does cutting holes during training make the rule better at repairing itself?
+
+Both models use the same code, seed and settings; the only chosen difference is the holes. Both got the same four damage tests. Error 400 steps after the cut, over 20 trials per case:
+
+| Damage | Damage in training | median | mean | worst |
+|---|---|---|---|---|
+| Hole in the flower head | without | 3.69e-6 | 1.30e-3 | 3.43e-3 |
+| Hole in the flower head | with | 1.78e-5 | 1.78e-5 | 1.79e-5 |
+| Random circle | without | 2.25e-6 | 7.40e-3 | 3.90e-2 |
+| Random circle | with | 1.78e-5 | 2.41e-4 | 4.13e-3 |
+| Bottom half erased | without | 5.16e-3 | 9.39e-3 | 2.60e-2 |
+| Bottom half erased | with | 4.63e-5 | 5.46e-4 | 4.76e-3 |
+| Left half erased | without | 2.22e-6 | 7.84e-5 | 1.52e-3 |
+| Left half erased | with | 1.30e-3 | 1.45e-3 | 3.47e-3 |
+
+Before any damage, the median error was 2.53e-6 without damage training and 1.88e-5 with it.
+
+**What I found**
+
+- **Fewer bad failures in three cases.** For the head hole, random circle and bottom half, damage training gave a lower mean and a lower worst case. Without it, at least one random-circle trial ended with an error equal to that of an empty grid (3.90e-2): the flower was gone.
+- **Bottom half is the clearest win.** The median is also far lower with damage training.
+- **Not better in the typical trial for holes.** For the head hole and random circle, the model trained *without* damage has the lower median. It usually heals them, and ends closer to the target, but sometimes fails badly.
+- **Left half is worse with damage training.** Median, mean and worst case are all higher than without it.
+- **It costs accuracy.** With damage training the error before any damage is higher.
+
+So in this run, damage training mostly bought reliability, not a better result every time. I have not tested why the left half got worse. With one training run per setting, any of these differences could change with another seed.
+
+Pictures (first trial of each case): [without](results/growth/regrowth.png), [with](results/damage/regrowth.png). Exact values: [without](results/growth/damage_eval.json), [with](results/damage/damage_eval.json). To repeat the tests:
+
+```
+python -m src.evaluate_damage results/growth
 python -m src.evaluate_damage results/damage
 ```
 
