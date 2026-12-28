@@ -1,6 +1,6 @@
 # Self-Healing Neural Cellular Automata
 
-**Status: in progress.** The model (`src/model.py`, 8,336 trainable parameters) and the target image are written and pass CPU checks. It has not been trained yet, so there are no results.
+**Status: in progress.** The model (`src/model.py`, 8,336 trainable parameters), the target image and the training loop (`src/train.py`) are written. The full training run has not been done yet, so there are no results.
 
 ![Target image: a flower drawn in code](results/target.png)
 
@@ -16,6 +16,18 @@ python -m src.model
 ## Goal
 
 Reproduce the core result of *Growing Neural Cellular Automata* (Mordvintsev et al., 2020): one small neural rule, shared by every cell, that grows a target image from a single seed cell and regrows it after damage. After that, run one small experiment of my own and build a click-to-erase browser demo.
+
+## Training
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/adwaitm1301/self-healing-nca/blob/main/notebooks/train_colab.ipynb)
+
+Choose a T4 GPU, then run all cells. Or run it directly:
+
+```
+python -m src.train --out results/growth
+```
+
+Each step takes 8 grids from a pool of 1024, restarts the worst one from the seed, runs 64 to 95 updates, and compares the result with the target. The settings follow the authors' [notebook](https://github.com/google-research/self-organising-systems/blob/master/notebooks/growing_ca.ipynb). Damage is not applied yet.
 
 ## Planned layout
 
