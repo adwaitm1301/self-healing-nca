@@ -14,6 +14,8 @@ One run of the damage-trained model on two of the test cases, made by `python -m
 
 ## Try the demo
 
+**Live demo:** <https://adwait.site/self-healing-nca> (runs the damage-trained model, nothing to install).
+
 Download or clone this repository and open `demo/index.html` in a web browser. No install or server is needed. Or serve the folder and visit <http://localhost:8000>:
 
 ```
